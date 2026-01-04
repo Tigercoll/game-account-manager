@@ -1,0 +1,13 @@
+{
+  "jx3DataPath": "D:\\SeasunGame\\Game\\JX3_CLASSIC\\bin\\classic_yq\\interface\\my#data\\!all-users@classic_yq\\userdata\\role_statistics\\dungeon_stat.v3.db",
+  "watchPath": "D:\\SeasunGame\\Game\\JX3_CLASSIC\\bin\\classic_yq\\interface\\my#data\\!all-users@classic_yq\\userdata\\role_statistics\\dungeon_stat.v3.db",
+  "watchDir": "D:\\SeasunGame\\Game\\JX3_CLASSIC\\bin\\classic_yq\\interface\\my#data",
+  "characterMapping": {
+    "月半爷": "月半爷",
+    "桂爷": "桂爷"
+  },
+  "dungeonMapping": {
+    "花月": "花月",
+    "龙门飞剑": "龙门"
+  }
+}

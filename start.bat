@@ -1,0 +1,9 @@
+@echo off
+echo 启动游戏账号管理器...
+echo.
+echo 正在启动后端服务器...
+start /b cmd /c "node server/index.js"
+timeout /t 2 /nobreak >nul
+echo.
+echo 正在启动前端开发服务器...
+npm run dev

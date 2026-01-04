@@ -37,3 +37,43 @@ export function getWeekId(date: Date): string {
   const ww = String(weekNo).padStart(2, '0');
   return `${year}-W${ww}`;
 }
+/**
+ * 获取周一和周五重置模式的标识ID
+ * 返回格式：YYYY-Www-1 或 YYYY-Www-5 (1=周一, 5=周五)
+ */
+export function getMondayFridayId(date: Date): string {
+  const bj = toBeijingParts(date);
+  // 把"当天07:00之前"的时间归到前一天
+  const adj = new Date(bj.getTime() - 7 * 60 * 60_000);
+  const dayNum = adj.getUTCDay() || 7; // 周一=1...周日=7
+  
+  // 基础周ID
+  const baseWeekId = getWeekId(date);
+  
+  // 根据星期几返回对应的ID
+  if (dayNum >= 1 && dayNum < 5) {
+    // 周一到周四算周一这一期
+    return `${baseWeekId}-1`;
+  } else {
+    // 周五到周日算周五这一期
+    return `${baseWeekId}-5`;
+  }
+}
+
+/**
+ * 获取7天循环模式的标识ID
+ * 返回格式：基于lastResetTime计算距离天数
+ */
+export function get7DaysId(lastResetTime: number, currentTime: number): string {
+  const daysPassed = Math.floor((currentTime - lastResetTime) / (24 * 60 * 60_000));
+  const cycleNum = Math.floor(daysPassed / 7);
+  return `7D-${cycleNum}`;
+}
+
+/**
+ * 检查是否需要重置（7天模式）
+ */
+export function shouldReset7Days(lastResetTime: number, currentTime: number): boolean {
+  const daysPassed = (currentTime - lastResetTime) / (24 * 60 * 60_000);
+  return daysPassed >= 7;
+}

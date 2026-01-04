@@ -8,6 +8,7 @@ function uid(prefix: string) {
 
 export function AccountList({ data, setData }: { data: DataModel; setData: (d: DataModel) => void }) {
   const [newCharName, setNewCharName] = useState('');
+  const [searchText, setSearchText] = useState('');
 
   const weekId = useMemo(() => getWeekId(getNow()), []);
 
@@ -35,6 +36,11 @@ export function AccountList({ data, setData }: { data: DataModel; setData: (d: D
     setData({ ...data, characters: data.characters.filter(c => c.id !== charId) });
   };
 
+  // 筛选角色
+  const filteredCharacters = data.characters.filter(c =>
+    c.name.toLowerCase().includes(searchText.toLowerCase())
+  );
+
   return (
     <section style={{ marginTop: 14 }}>
       <div className="card">
@@ -51,19 +57,53 @@ export function AccountList({ data, setData }: { data: DataModel; setData: (d: D
           <button className="primary" onClick={addCharacter}>添加角色</button>
         </div>
 
+        {data.characters.length > 0 && (
+          <div className="row" style={{ marginTop: 12 }}>
+            <input 
+              value={searchText} 
+              onChange={e => setSearchText(e.target.value)} 
+              placeholder="🔍 搜索角色名..."
+              style={{ flex: 1 }}
+            />
+            {searchText && (
+              <button onClick={() => setSearchText('')} className="secondary">
+                清除
+              </button>
+            )}
+          </div>
+        )}
+
         {data.characters.length === 0 ? (
           <div className="muted" style={{ marginTop: 12 }}>暂无角色，请先添加角色。</div>
+        ) : filteredCharacters.length === 0 ? (
+          <div className="muted" style={{ marginTop: 12 }}>未找到匹配的角色。</div>
         ) : (
-          <div className="grid" style={{ marginTop: 12 }}>
-            {data.characters.map(char => (
-              <div key={char.id} className="card" style={{ boxShadow: 'none' }}>
-                <div className="row" style={{ justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-                  <div className="row" style={{ flex: 1, minWidth: 240 }}>
-                    <span style={{ fontWeight: 650 }}>角色</span>
-                    <input value={char.name} onChange={e => renameCharacter(char.id, e.target.value)} style={{ flex: 1 }} />
-                  </div>
-                  <button className="danger" onClick={() => deleteCharacter(char.id)}>删除角色</button>
-                </div>
+          <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {filteredCharacters.map(char => (
+              <div key={char.id} className="character-row" style={{display: 'flex', gap: 8, alignItems: 'center'}}>
+                <input 
+                  value={char.name} 
+                  onChange={e => renameCharacter(char.id, e.target.value)} 
+                  style={{ flex: 1, minWidth: 180 }} 
+                  placeholder="角色名称"
+                />
+                <input 
+                  type="number"
+                  value={char.equipScore || ''} 
+                  onChange={e => {
+                    const score = parseInt(e.target.value) || 0;
+                    setData({
+                      ...data,
+                      characters: data.characters.map(c => 
+                        c.id === char.id ? { ...c, equipScore: score } : c
+                      )
+                    });
+                  }}
+                  style={{ width: 100 }} 
+                  placeholder="装分"
+                  min="0"
+                />
+                <button className="danger" onClick={() => deleteCharacter(char.id)}>删除</button>
               </div>
             ))}
           </div>
